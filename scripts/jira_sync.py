@@ -14,9 +14,9 @@ with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as file:
 branch = os.environ["GITHUB_REF_NAME"]
 commit = event.get("head_commit") or {}
 
-message = commit.get("message", "")
-author = commit.get("author", {}).get("name", "Desconocido")
-commit_url = commit.get("url", "")
+message = commit.get("message") or ""
+author = (commit.get("author") or {}).get("name") or "Desconocido"
+commit_url = commit.get("url") or ""
 
 
 # Detectar la clave del ticket
@@ -30,7 +30,7 @@ if not match:
 if not match:
     print("No se encontro una clave de Jira.")
     print("Pipeline finalizado correctamente sin modificar tickets.")
-    exit(0)
+    raise SystemExit(0)
 
 issue_key = match.group()
 
@@ -47,12 +47,12 @@ required = [
 ]
 
 for name in required:
-    if not os.environ.get(name):
+    if not os.environ.get(name, "").strip():
         raise SystemExit(f"Falta configurar el secret: {name}")
 
-base_url = os.environ["JIRA_BASE_URL"].rstrip("/")
-email = os.environ["JIRA_EMAIL"]
-token = os.environ["JIRA_API_TOKEN"]
+base_url = os.environ["JIRA_BASE_URL"].strip().rstrip("/")
+email = os.environ["JIRA_EMAIL"].strip()
+token = os.environ["JIRA_API_TOKEN"].strip()
 
 reviewer_id = os.environ["JIRA_REVIEWER_ACCOUNT_ID"].strip()
 field_id = os.environ["JIRA_REVIEWER_FIELD_ID"].strip()
@@ -69,8 +69,7 @@ headers = {
 }
 
 
-#Funcion para realizar peticiones a Jira
-
+# Funcion para realizar peticiones a Jira
 def jira_request(method, endpoint, data=None):
     body = None
 
@@ -94,25 +93,12 @@ def jira_request(method, endpoint, data=None):
             return {}
 
     except urllib.error.HTTPError as error:
-        details = error.read().decode("utf-8", errors="replace")
-
-        for name in required:
-            value = os.environ.get(name)
-            if value:
-                details = details.replace(value, "***")
-
-        details = details.replace(auth, "***")
-
-        print(f"Detalle del error: {details}")
-
         raise SystemExit(
             f"Error de Jira: HTTP {error.code} en {method} {endpoint}"
         )
 
     except urllib.error.URLError:
         raise SystemExit("No fue posible conectar con Jira.")
-
-
 
 
 # Consultar ticket y estado actual
@@ -189,6 +175,7 @@ if transition_id is not None:
     )
 
     print("Ticket movido a Code Review.")
+
 else:
     print("El ticket ya se encuentra en Code Review.")
 
@@ -199,9 +186,11 @@ jira_request(
     endpoint,
     {
         "fields": {
-            field_id: {
-                "accountId": reviewer_id
-            }
+            field_id: [
+                {
+                    "accountId": reviewer_id
+                }
+            ]
         }
     }
 )
