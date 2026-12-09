@@ -54,8 +54,8 @@ base_url = os.environ["JIRA_BASE_URL"].rstrip("/")
 email = os.environ["JIRA_EMAIL"]
 token = os.environ["JIRA_API_TOKEN"]
 
-reviewer_id = os.environ["JIRA_REVIEWER_ACCOUNT_ID"]
-field_id = os.environ["JIRA_REVIEWER_FIELD_ID"]
+reviewer_id = os.environ["JIRA_REVIEWER_ACCOUNT_ID"].strip()
+field_id = os.environ["JIRA_REVIEWER_FIELD_ID"].strip()
 
 
 # Preparar autenticacion
