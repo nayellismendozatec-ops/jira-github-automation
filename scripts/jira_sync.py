@@ -92,11 +92,21 @@ def jira_request(method, endpoint, data=None):
 
             return {}
 
-    except urllib.error.HTTPError as error:
+       except urllib.error.HTTPError as error:
+        details = error.read().decode("utf-8", errors="replace")
+
+        for name in required:
+            value = os.environ.get(name)
+            if value:
+                details = details.replace(value, "***")
+
+        details = details.replace(auth, "***")
+
+        print(f"Detalle del error: {details}")
+
         raise SystemExit(
             f"Error de Jira: HTTP {error.code} en {method} {endpoint}"
         )
-
     except urllib.error.URLError:
         raise SystemExit("No fue posible conectar con Jira.")
 
