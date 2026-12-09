@@ -1,0 +1,30 @@
+
+name: Jira Automation
+
+on:
+  push:
+
+permissions:
+  contents: read
+
+jobs:
+  update-jira:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Update Jira ticket
+        env:
+          JIRA_BASE_URL: ${{ secrets.JIRA_BASE_URL }}
+          JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
+          JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+          JIRA_REVIEWER_ACCOUNT_ID: ${{ secrets.JIRA_REVIEWER_ACCOUNT_ID }}
+          JIRA_REVIEWER_FIELD_ID: ${{ secrets.JIRA_REVIEWER_FIELD_ID }}
+        run: python scripts/jira_sync.py
